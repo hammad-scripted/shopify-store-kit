@@ -1,0 +1,24 @@
+{%- comment -%}
+  Cart page section that shows the free shipping progress bar.
+  Add it to the cart template above the cart items in the theme editor.
+{%- endcomment -%}
+<div class="page-width section-{{ section.id }}-padding">
+  {%- render 'free-shipping-progress', threshold: section.settings.threshold -%}
+</div>
+<style>
+  .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top }}px; }
+</style>
+
+{% schema %}
+{
+  "name": "Free shipping progress",
+  "tag": "section",
+  "settings": [
+    { "type": "number", "id": "threshold", "label": "Free shipping from (store currency)", "default": 999,
+      "info": "Match this to the free shipping rate in Settings > Shipping and delivery." },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 16 }
+  ],
+  "presets": [{ "name": "Free shipping progress" }],
+  "enabled_on": { "templates": ["cart"] }
+}
+{% endschema %}

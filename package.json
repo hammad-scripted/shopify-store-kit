@@ -1,0 +1,16 @@
+{
+  "name": "shopify-store-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Drop-in Online Store 2.0 sections, product data and a launch checklist for Shopify stores",
+  "type": "module",
+  "scripts": {
+    "preview": "node preview/render.mjs",
+    "check": "node scripts/theme-check.mjs"
+  },
+  "devDependencies": {
+    "@shopify/theme-check-node": "^4.2.0",
+    "liquidjs": "^10.31.0"
+  },
+  "license": "MIT"
+}

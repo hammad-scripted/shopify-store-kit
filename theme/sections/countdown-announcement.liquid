@@ -1,0 +1,87 @@
+{%- comment -%}
+  Countdown announcement bar
+  A slim bar for sales and launches: message, live countdown and a button.
+  Hides itself automatically when the end date has passed.
+{%- endcomment -%}
+{%- liquid
+  assign end_ts = section.settings.end_datetime | date: '%s' | times: 1
+  assign now_ts = 'now' | date: '%s' | times: 1
+-%}
+{%- if section.settings.end_datetime != blank and end_ts > now_ts -%}
+  <div
+    class="cdb cdb--{{ section.id }}"
+    role="region"
+    aria-label="{{ section.settings.message | escape }}"
+    data-countdown-end="{{ end_ts }}"
+  >
+    <div class="cdb__inner page-width">
+      <p class="cdb__message">{{ section.settings.message | escape }}</p>
+      <div class="cdb__timer" aria-live="off">
+        <span class="cdb__unit"><span data-unit="d">00</span><small>days</small></span>
+        <span class="cdb__unit"><span data-unit="h">00</span><small>hrs</small></span>
+        <span class="cdb__unit"><span data-unit="m">00</span><small>min</small></span>
+        <span class="cdb__unit"><span data-unit="s">00</span><small>sec</small></span>
+      </div>
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a class="cdb__button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <style>
+    .cdb--{{ section.id }} {
+      background: {{ section.settings.background }};
+      color: {{ section.settings.text_color }};
+    }
+    .cdb--{{ section.id }} .cdb__button {
+      background: {{ section.settings.text_color }};
+      color: {{ section.settings.background }};
+    }
+    .cdb { font-size: 1.4rem; }
+    .cdb__inner { display: flex; align-items: center; justify-content: center; gap: 1.6rem; flex-wrap: wrap; padding-block: 0.8rem; }
+    .cdb__message { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+    .cdb__timer { display: flex; gap: 0.6rem; }
+    .cdb__unit { display: flex; flex-direction: column; align-items: center; min-width: 3.2rem; line-height: 1.1; }
+    .cdb__unit span { font-weight: 700; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+    .cdb__unit small { font-size: 1rem; opacity: 0.8; text-transform: uppercase; }
+    .cdb__button { padding: 0.6rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  </style>
+
+  <script>
+    (() => {
+      const bar = document.querySelector('.cdb--{{ section.id }}');
+      if (!bar) return;
+      const end = Number(bar.dataset.countdownEnd) * 1000;
+      const pad = (n) => String(n).padStart(2, '0');
+      const tick = () => {
+        const left = Math.max(0, end - Date.now());
+        if (left === 0) { bar.remove(); return; }
+        const s = Math.floor(left / 1000);
+        bar.querySelector('[data-unit="d"]').textContent = pad(Math.floor(s / 86400));
+        bar.querySelector('[data-unit="h"]').textContent = pad(Math.floor((s % 86400) / 3600));
+        bar.querySelector('[data-unit="m"]').textContent = pad(Math.floor((s % 3600) / 60));
+        bar.querySelector('[data-unit="s"]').textContent = pad(s % 60);
+      };
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Countdown bar",
+  "tag": "section",
+  "class": "section-countdown-bar",
+  "settings": [
+    { "type": "text", "id": "message", "label": "Message", "default": "Winter sale: 30% off everything ends in" },
+    { "type": "text", "id": "end_datetime", "label": "End date and time", "info": "Format: 2027-01-31 23:59 +0530. The bar hides itself after this time.", "default": "2027-01-31 23:59 +0530" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the sale" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color", "id": "background", "label": "Background", "default": "#1F3A33" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Countdown bar" }],
+  "enabled_on": { "groups": ["header"] }
+}
+{% endschema %}
